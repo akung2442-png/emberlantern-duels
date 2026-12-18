@@ -247,9 +247,13 @@ function castSpell(state, side, card, target, events) {
       bounced.curHp = bounced.hp;
       bounced.bonusAtk = 0;
       bounced.wardUp = bounced.abilities.includes('ward');
-      if (owner.hand.length < 7) owner.hand.push(bounced);
       events.push({ type: 'bounce', side: target.side, lane: target.lane, name: bounced.name });
-      pushLog(state, `${bounced.name} is swept back to hand.`);
+      if (owner.hand.length < 7) {
+        owner.hand.push(bounced);
+        pushLog(state, `${bounced.name} is swept back to hand.`);
+      } else {
+        pushLog(state, `${bounced.name} is swept away — no room in hand, it burns.`, 'bad');
+      }
     }
   }
   if (card.spell === 'healDraw') {
@@ -288,7 +292,7 @@ export function attack(state, side, lane, target) {
     pushLog(state, `${attacker.name} (${power}) crashes into ${defender.name} (${counter}).`);
     const hpBefore = defender.curHp;
     damageCreature(state, foe, target.lane, power, events, { venom: attacker.abilities.includes('venom') });
-    if (attacker.abilities.includes('pierce') && power > hpBefore) {
+    if (attacker.abilities.includes('pierce') && power > hpBefore && !foe.board[target.lane]) {
       damageHero(state, foe, power - hpBefore, events, 'pierce');
       pushLog(state, `Pierce: ${power - hpBefore} spills through to ${foe.name}.`);
     }

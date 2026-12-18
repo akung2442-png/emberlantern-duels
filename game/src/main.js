@@ -20,6 +20,7 @@ let selectedAttacker = null;  // lane index
 let busy = false;             // keeper animating / overlay up
 let cursor = 0;               // keyboard cursor over actionable elements
 let keyboardUsed = false;     // only paint the cursor once arrows are used
+let overlayKind = null;       // 'help' | 'pause' | 'over'
 
 /* ---------------- sky backdrop ---------------- */
 function paintSky() {
@@ -346,11 +347,12 @@ function endTurn() {
 }
 
 /* ---------------- overlays ---------------- */
-function showOverlay(html) {
+function showOverlay(html, kind = 'help') {
+  overlayKind = kind;
   $('overlayCard').innerHTML = html;
   $('overlay').classList.remove('hidden');
 }
-function hideOverlay() { $('overlay').classList.add('hidden'); }
+function hideOverlay() { overlayKind = null; $('overlay').classList.add('hidden'); }
 
 function showHelp() {
   showOverlay(`
@@ -392,7 +394,7 @@ function showPause() {
       <button type="button" class="btn primary" id="resumeBtn">Resume</button>
       <button type="button" class="btn" id="restartBtn">Restart duel</button>
       <button type="button" class="btn" id="quitBtn">Title screen</button>
-    </div>`);
+    </div>`, 'pause');
   $('resumeBtn').addEventListener('click', hideOverlay);
   $('restartBtn').addEventListener('click', () => startGame());
   $('quitBtn').addEventListener('click', toTitle);
@@ -424,7 +426,7 @@ function showGameOver() {
     <div class="overlay-actions">
       <button type="button" class="btn primary big-btn" id="rematchBtn">Rematch</button>
       <button type="button" class="btn" id="overTitleBtn">Title screen</button>
-    </div>`);
+    </div>`, 'over');
   $('rematchBtn').addEventListener('click', () => startGame());
   $('overTitleBtn').addEventListener('click', toTitle);
 }
@@ -468,11 +470,15 @@ document.addEventListener('keydown', event => {
   const key = event.key;
   if (key === 'm' || key === 'M') { toggleMute(); return; }
   if (!$('overlay').classList.contains('hidden')) {
-    if (key === 'Escape' || key === 'h' || key === 'H') hideOverlay();
+    if ((key === 'Escape' || key === 'h' || key === 'H') && overlayKind !== 'over') hideOverlay();
     if (key === 'ArrowRight' || key === 'ArrowLeft') {
       keyboardUsed = true; cursor += key === 'ArrowRight' ? 1 : -1; paintCursor(); event.preventDefault();
     }
-    if (key === 'Enter') { actionableElements()[cursor]?.click(); event.preventDefault(); }
+    if (key === 'Enter') {
+      const els = actionableElements();
+      if (els.length) els[((cursor % els.length) + els.length) % els.length]?.click();
+      event.preventDefault();
+    }
     return;
   }
   if (!$('titleScreen').classList.contains('hidden')) {
@@ -533,8 +539,7 @@ function stageShot(kind) {
   put(k, 2, 'voltSerpent', { hp: 2 });
   put(p, 0, 'cinderFox', { hp: 2 });
   put(p, 1, 'coralKnight', { hp: 3 });
-  put(p, 2, 'mossStag', { hp: 5 });
-  p.hand = ['lanternOil', 'galeFalcon', 'secondDawn', 'tempestDjinn', 'thornSprite'].map(makeCard);
+  p.hand = ['lanternOil', 'galeFalcon', 'secondDawn', 'tempestDjinn', 'mossStag'].map(makeCard);
   k.hand = ['sparkImp', 'riptide', 'elderTreant', 'briarWolf'].map(makeCard);
   p.deck = p.deck.slice(0, 11);
   k.deck = k.deck.slice(0, 12);
@@ -544,7 +549,7 @@ function stageShot(kind) {
     { text: 'Ember Resonance: deal 2 to the enemy hero.', kind: 'good' },
     { text: 'Volt Serpent (5) crashes into Coral Knight (4).', kind: '' },
     { text: 'The Lantern Keeper plays Coal Golem in the Ember Lane.', kind: '' },
-    { text: 'Moss Stag restores 3 life as it arrives.', kind: 'good' },
+    { text: 'Coral Knight holds the Tide Lane — Guard up.', kind: 'good' },
   ];
   updateIntent(state);
   if (kind === 'table') {

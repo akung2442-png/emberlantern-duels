@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberlantern Duels — a card duel under nine flames</title>
+<meta name="description" content="Emberlantern Duels: an original offline card game. Build a board across three lanes, ring clan Resonance, read the Lantern Keeper's intent, and snuff its ninth flame.">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="app">
+  <!-- ======================= TITLE ======================= -->
+  <section id="titleScreen" class="screen">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="hang-lantern" style="--d:0s"></span><span class="hang-lantern" style="--d:.7s"></span>
+      <span class="hang-lantern" style="--d:1.3s"></span><span class="hang-lantern big" style="--d:.4s"></span>
+      <span class="hang-lantern" style="--d:1s"></span><span class="hang-lantern" style="--d:1.6s"></span>
+      <span class="hang-lantern" style="--d:.2s"></span>
+    </div>
+    <p class="title-kicker">A CARD DUEL UNDER NINE FLAMES</p>
+    <h1 class="game-title">EMBER<span>LANTERN</span></h1>
+    <p class="title-sub">DUELS</p>
+    <p class="title-blurb">Out-play <strong>The Lantern Keeper</strong> across three lanes.
+      Match a creature to its lane for +1 attack, play two cards of one clan to ring its
+      <strong>Resonance</strong>, and read the Keeper's announced intent before it strikes.</p>
+
+    <div id="titleCards" class="title-cards" aria-hidden="true"></div>
+
+    <div class="difficulty-row" role="group" aria-label="Choose difficulty" id="difficultyRow"></div>
+    <div class="title-actions">
+      <button type="button" id="startBtn" class="btn primary big-btn">Light the lanterns — play</button>
+      <button type="button" id="howBtn" class="btn">How to play</button>
+    </div>
+    <p class="title-keys">Mouse or keyboard · <kbd>1</kbd>–<kbd>7</kbd> pick a card · <kbd>←</kbd><kbd>→</kbd> choose lane ·
+      <kbd>Enter</kbd> confirm · <kbd>E</kbd> end turn · <kbd>H</kbd> help · <kbd>M</kbd> mute</p>
+    <p class="title-record" id="titleRecord"></p>
+  </section>
+
+  <!-- ======================= TABLE ======================= -->
+  <section id="tableScreen" class="screen hidden">
+    <header id="keeperBar" class="hero-bar">
+      <div id="keeperHero"></div>
+      <div id="keeperHandWrap"></div>
+      <div class="bar-tools">
+        <span id="turnBadge" class="turn-badge">Turn 1</span>
+        <button type="button" id="helpBtn" class="btn small" title="How to play (H)">? Help</button>
+        <button type="button" id="muteBtn" class="btn small" title="Mute (M)">♪ Sound</button>
+        <button type="button" id="pauseBtn" class="btn small" title="Pause (Esc)">❚❚ Pause</button>
+      </div>
+    </header>
+
+    <div id="intentBanner" class="intent-banner" role="status"></div>
+
+    <div id="tableWrap">
+      <div id="boardColumn">
+        <div id="keeperBoard" class="board-row" aria-label="The Keeper's creatures"></div>
+        <div class="table-divider"><span class="divider-flame">✦</span></div>
+        <div id="playerBoard" class="board-row" aria-label="Your creatures"></div>
+      </div>
+      <aside id="sidePanel">
+        <h2 class="panel-title">Battle log</h2>
+        <ol id="battleLog" class="battle-log"></ol>
+        <div id="resonanceBox" class="resonance-box">
+          <h3>Clan Resonance</h3>
+          <p>Play <strong>2 cards of one clan</strong> in a turn:</p>
+          <ul id="resonanceList"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer id="playerBar">
+      <div id="playerHero"></div>
+      <div id="handWrap">
+        <div id="promptLine" class="prompt-line" role="status">Your move.</div>
+        <div id="playerHand" class="player-hand" aria-label="Your hand"></div>
+      </div>
+      <div id="turnTools">
+        <button type="button" id="endTurnBtn" class="btn primary end-turn">End turn <kbd>E</kbd></button>
+        <div id="deckInfo" class="deck-info"></div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================= OVERLAYS ======================= -->
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div id="overlayCard" class="overlay-card"></div>
+  </div>
+  <div id="floaters" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="alert"></div>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

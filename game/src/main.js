@@ -241,7 +241,7 @@ function afterAction(events) {
   render();
   const wait = animateEvents(events);
   if (state.winner) {
-    setTimeout(() => showGameOver(), Math.max(650, wait));
+    setTimeout(() => showGameOver(), Math.min(1400, Math.max(650, wait)));
   }
 }
 
@@ -341,7 +341,7 @@ function endTurn() {
     busy = false;
     render();
     const wait = animateEvents(events);
-    if (state.winner) setTimeout(() => showGameOver(), Math.max(700, wait));
+    if (state.winner) setTimeout(() => showGameOver(), Math.min(1400, Math.max(700, wait)));
     else setTimeout(() => sfx.turn(), Math.max(300, wait));
   }, 650);
 }
